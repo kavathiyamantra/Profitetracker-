@@ -1,0 +1,275 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Business Profit Tracker</title>
+  <style>
+    :root{--bg:#f6f8fa;--card:#fff;--accent:#0b5fff;--muted:#666}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);margin:0;padding:20px;color:#111}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{font-size:1.4rem;margin:0}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(15,15,15,0.06);margin-top:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-size:0.85rem;margin-bottom:6px;color:var(--muted)}
+    input,select{width:100%;padding:8px;border:1px solid #e3e6ea;border-radius:8px;font-size:0.95rem}
+    button{background:var(--accent);color:white;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .muted{color:var(--muted);font-size:0.9rem}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:0.95rem}
+    .right{text-align:right}
+    .totals{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .pill{padding:10px;border-radius:10px;background:#fbfdff;flex:1;min-width:150px}
+    .green{color:#0a8a3a;font-weight:600}
+    .red{color:#c72b2b;font-weight:600}
+    .tools{display:flex;gap:8px;align-items:center}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Business Profit Tracker</h1>
+      <div class="muted">Simple tracker — kharcha, vikri, ane profit/loss</div>
+    </header>
+
+    <div class="card">
+      <strong>Add Expense</strong>
+      <div class="grid" style="margin-top:8px">
+        <div>
+          <label>Description</label>
+          <input id="exp_desc" placeholder="e.g., Purchase of stock" />
+        </div>
+        <div>
+          <label>Amount (INR)</label>
+          <input id="exp_amount" type="number" step="0.01" placeholder="1000" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input id="exp_date" type="date" />
+        </div>
+        <div style="display:flex;align-items:end;gap:8px">
+          <button id="addExpense">Add Expense</button>
+          <button id="clearExpenses" style="background:#888">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Add Sale / Stock Sold</strong>
+      <div class="grid" style="margin-top:8px">
+        <div>
+          <label>Item Name</label>
+          <input id="sale_item" placeholder="Product name" />
+        </div>
+        <div>
+          <label>Cost Price (per unit)</label>
+          <input id="sale_cost" type="number" step="0.01" placeholder="50" />
+        </div>
+        <div>
+          <label>Selling Price (per unit)</label>
+          <input id="sale_price" type="number" step="0.01" placeholder="75" />
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input id="sale_qty" type="number" step="1" placeholder="10" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input id="sale_date" type="date" />
+        </div>
+        <div style="display:flex;align-items:end;gap:8px">
+          <button id="addSale">Add Sale</button>
+          <button id="clearSales" style="background:#888">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong>Summary</strong>
+        <div class="tools">
+          <button id="downloadCSV" style="background:#0b7">Export CSV</button>
+          <button id="resetAll" style="background:#c33">Reset Everything</button>
+        </div>
+      </div>
+
+      <div class="totals" id="summaryPills" style="margin-top:12px">
+        <div class="pill">
+          <div class="muted">Total Expenses</div>
+          <div id="totalExpenses">₹0.00</div>
+        </div>
+        <div class="pill">
+          <div class="muted">Total Sales Revenue</div>
+          <div id="totalRevenue">₹0.00</div>
+        </div>
+        <div class="pill">
+          <div class="muted">Gross Profit (Revenue - Cost of Goods Sold)</div>
+          <div id="grossProfit">₹0.00</div>
+        </div>
+        <div class="pill">
+          <div class="muted">Net Profit (Revenue - Expenses)</div>
+          <div id="netProfit">₹0.00</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <strong>Expenses</strong>
+        <table id="expensesTable">
+          <thead><tr><th>Description</th><th>Date</th><th class="right">Amount</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:14px">
+        <strong>Sales</strong>
+        <table id="salesTable">
+          <thead><tr><th>Item</th><th>Date</th><th class="right">Qty</th><th class="right">Revenue</th><th class="right">Profit</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <footer style="margin-top:14px;text-align:center;color:var(--muted);font-size:0.9rem">
+      Tip: Data saved locally in your browser. Use Export CSV to back up.
+    </footer>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function money(n){ return '₹' + Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+let state = { expenses: [], sales: [] };
+
+function load(){
+  try{
+    const raw = localStorage.getItem('bpt_state');
+    if(raw) state = JSON.parse(raw);
+  }catch(e){ state = { expenses:[], sales:[] } }
+  render();
+}
+
+function save(){ localStorage.setItem('bpt_state', JSON.stringify(state)); }
+
+function render(){
+  // expenses
+  const expT = $('expensesTable').querySelector('tbody');
+  expT.innerHTML = '';
+  let totalExpenses = 0;
+  state.expenses.forEach((e, idx)=>{
+    totalExpenses += Number(e.amount||0);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(e.desc)}</td><td>${e.date||''}</td><td class="right">${money(e.amount)}</td><td class="right"><button data-i="${idx}" class="delExp">Delete</button></td>`;
+    expT.appendChild(tr);
+  });
+
+  // sales
+  const saleT = $('salesTable').querySelector('tbody');
+  saleT.innerHTML = '';
+  let totalRevenue = 0;
+  let totalCOGS = 0;
+  state.sales.forEach((s, idx)=>{
+    const qty = Number(s.qty||0);
+    const revenue = Number(s.price||0) * qty;
+    const cogs = Number(s.cost||0) * qty;
+    const profit = revenue - cogs;
+    totalRevenue += revenue;
+    totalCOGS += cogs;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(s.item)}</td><td>${s.date||''}</td><td class="right">${qty}</td><td class="right">${money(revenue)}</td><td class="right ${profit>=0?'green':'red'}">${money(profit)}</td><td class="right"><button data-i="${idx}" class="delSale">Delete</button></td>`;
+    saleT.appendChild(tr);
+  });
+
+  const grossProfit = totalRevenue - totalCOGS;
+  const netProfit = totalRevenue - totalExpenses;
+
+  $('totalExpenses').textContent = money(totalExpenses);
+  $('totalRevenue').textContent = money(totalRevenue);
+  $('grossProfit').textContent = money(grossProfit);
+  $('netProfit').textContent = money(netProfit);
+
+  // attach delete handlers
+  document.querySelectorAll('.delExp').forEach(btn=>{
+    btn.onclick = e => {
+      const i = Number(e.target.dataset.i);
+      state.expenses.splice(i,1);
+      save(); render();
+    }
+  });
+  document.querySelectorAll('.delSale').forEach(btn=>{
+    btn.onclick = e => {
+      const i = Number(e.target.dataset.i);
+      state.sales.splice(i,1);
+      save(); render();
+    }
+  });
+}
+
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+$('addExpense').onclick = ()=>{
+  const desc = $('exp_desc').value.trim();
+  const amount = parseFloat($('exp_amount').value||0);
+  const date = $('exp_date').value || new Date().toISOString().slice(0,10);
+  if(!desc || !amount){ alert('Enter description and amount'); return; }
+  state.expenses.push({ desc, amount: Number(amount), date });
+  $('exp_desc').value=''; $('exp_amount').value=''; $('exp_date').value='';
+  save(); render();
+};
+
+$('addSale').onclick = ()=>{
+  const item = $('sale_item').value.trim();
+  const cost = parseFloat($('sale_cost').value||0);
+  const price = parseFloat($('sale_price').value||0);
+  const qty = parseInt($('sale_qty').value||0);
+  const date = $('sale_date').value || new Date().toISOString().slice(0,10);
+  if(!item || qty<=0 || isNaN(cost) || isNaN(price)){ alert('Enter item, cost, price and quantity'); return; }
+  state.sales.push({ item, cost:Number(cost), price:Number(price), qty:Number(qty), date });
+  $('sale_item').value=''; $('sale_cost').value=''; $('sale_price').value=''; $('sale_qty').value=''; $('sale_date').value='';
+  save(); render();
+};
+
+$('clearExpenses').onclick = ()=>{
+  if(confirm('Clear all expenses?')){ state.expenses=[]; save(); render(); }
+};
+$('clearSales').onclick = ()=>{
+  if(confirm('Clear all sales?')){ state.sales=[]; save(); render(); }
+};
+$('resetAll').onclick = ()=>{
+  if(confirm('Reset everything? This will delete all saved data.')){ state = { expenses:[], sales:[] }; save(); render(); }
+};
+
+$('downloadCSV').onclick = ()=>{
+  const rows = [];
+  rows.push(['Type','Description/Item','Date','Qty','Unit Cost','Unit Price','Amount','Profit']);
+  state.expenses.forEach(e=>{
+    rows.push(['Expense', e.desc, e.date, '', '', '', Number(e.amount).toFixed(2), '']);
+  });
+  state.sales.forEach(s=>{
+    const revenue = Number(s.price)*Number(s.qty);
+    const cogs = Number(s.cost)*Number(s.qty);
+    const profit = revenue - cogs;
+    rows.push(['Sale', s.item, s.date, s.qty, Number(s.cost).toFixed(2), Number(s.price).toFixed(2), revenue.toFixed(2), profit.toFixed(2)]);
+  });
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'business_data.csv'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 5000);
+};
+
+function initDatesToday(){
+  const today = new Date().toISOString().slice(0,10);
+  if(!$('exp_date').value) $('exp_date').value = today;
+  if(!$('sale_date').value) $('sale_date').value = today;
+}
+
+load(); initDatesToday();
+</script>
+</body>
+</html>
